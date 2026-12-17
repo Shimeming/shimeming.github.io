@@ -54,6 +54,14 @@ const Footer = (): React.JSX.Element => {
               GitHub ↗
             </a>
             <a
+              href={site.itch}
+              target='_blank'
+              rel='noopener noreferrer'
+              className='font-mono mb-1.5 block text-xs font-semibold text-body transition-colors hover:text-primary'
+            >
+              itch.io ↗
+            </a>
+            <a
               href={`mailto:${site.email}`}
               className='font-mono mb-1.5 block text-xs font-semibold text-body transition-colors hover:text-primary'
             >

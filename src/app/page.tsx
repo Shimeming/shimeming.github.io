@@ -17,7 +17,7 @@ const personSchema = {
   name: site.name,
   url: site.url,
   email: `mailto:${site.email}`,
-  sameAs: [site.github],
+  sameAs: [site.github, site.itch],
   jobTitle: 'CS Student & Researcher',
   affiliation: {
     '@type': 'CollegeOrUniversity',
