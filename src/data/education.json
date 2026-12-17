@@ -3,9 +3,71 @@
     {
       "school": "National Taiwan University",
       "degree": "MSc, Computer Science & Information Engineering",
-      "years": "2026-2027 (expected)",
+      "years": "2026-2028 (expected)",
       "logo": "/logos/orgs/ntu.png",
-      "note": "MIU Lab · Advisor: Yun-Nung Chen · Research: model routing for LLMs"
+      "note": "MIU Lab · Advisor: Yun-Nung Chen",
+      "CGPA": 4.18,
+      "courses": [
+        {
+          "courseNumber": "CSIE 3220",
+          "chineseName": "型別與程式語言",
+          "englishName": "Types and Programming Languages",
+          "credits": 3,
+          "grade": "A+",
+          "semester": "2nd Semester 2025/2026",
+          "skills": [
+            "type systems",
+            "programming languages"
+          ]
+        },
+        {
+          "courseNumber": "CSIE 5098",
+          "chineseName": "數位影像生成",
+          "englishName": "Digital Image Synthesis",
+          "credits": 3,
+          "grade": "A",
+          "semester": "2nd Semester 2025/2026",
+          "skills": [
+            "rendering",
+            "ray tracing"
+          ]
+        },
+        {
+          "courseNumber": "CSIE 7430",
+          "chineseName": "高等深度學習",
+          "englishName": "Advanced Deep Learning",
+          "credits": 3,
+          "grade": "A",
+          "semester": "2nd Semester 2025/2026",
+          "skills": [
+            "deep learning"
+          ]
+        },
+        {
+          "courseNumber": "CSIE 7694",
+          "chineseName": "數位視覺效果",
+          "englishName": "Digital Visual Effects",
+          "credits": 3,
+          "grade": "A+",
+          "semester": "2nd Semester 2025/2026",
+          "skills": [
+            "computational photography",
+            "image processing"
+          ]
+        },
+        {
+          "courseNumber": "EE 5184",
+          "chineseName": "機器學習",
+          "englishName": "Machine Learning",
+          "credits": 4,
+          "grade": "A+",
+          "semester": "2nd Semester 2025/2026",
+          "skills": [
+            "machine learning",
+            "deep learning"
+          ]
+        }
+      ]
     },
     {
       "school": "National Taiwan University",

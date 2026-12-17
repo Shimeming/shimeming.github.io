@@ -31,6 +31,18 @@ const BlockquoteOverride: Components['blockquote'] = ({ node, children }) => {
   );
 };
 
+// Embedded iframes (e.g. itch.io games): fill the column width and keep the
+// aspect ratio given by the iframe's own width/height attributes.
+const IframeOverride: Components['iframe'] = ({ node: _node, width, height, ...props }) => {
+  const w = Number(width) || 16;
+  const h = Number(height) || 9;
+  return (
+    <span className='not-prose my-6 block w-full' style={{ aspectRatio: `${w} / ${h}` }}>
+      <iframe {...props} className='h-full w-full rounded-md border border-primary/20' />
+    </span>
+  );
+};
+
 const MarkdownWrapper = ({
   content,
   className = '',
@@ -42,7 +54,7 @@ const MarkdownWrapper = ({
     <div className={`prose dark:prose-invert max-w-[68ch] ${className}`}>
       <Markdown
         rehypePlugins={[rehypeRaw, [rehypeHighlight, { ignoreMissing: true }]]}
-        components={{ blockquote: BlockquoteOverride }}
+        components={{ blockquote: BlockquoteOverride, iframe: IframeOverride }}
       >
         {content}
       </Markdown>

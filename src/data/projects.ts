@@ -1,5 +1,7 @@
 const projects = [
+  'retutorial',
   'hallucination',
+  'csie-council',
   'icg-water-shader',
   'personal-website',
   'cns-final-project',
