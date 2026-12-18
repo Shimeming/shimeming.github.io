@@ -22,4 +22,4 @@ links: [
 ---
 
 # Retutorial
-<iframe frameborder="0" src="https://itch.io/embed-upload/19848661?color=333333" allowfullscreen="" width="1280" height="720" title="Play Retutorial on itch.io"></iframe>
+<iframe frameborder="0" src="https://itch.io/embed-upload/19848661?color=333333" data-poster="/projects/retutorial/cover.png" allowfullscreen="" width="1280" height="720" title="Play Retutorial on itch.io"></iframe>

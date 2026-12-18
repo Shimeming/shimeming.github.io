@@ -4,6 +4,7 @@ import rehypeHighlight from 'rehype-highlight';
 import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
 import GalleryBlock from '@/components/md/gallery-block';
+import GameEmbed from '@/components/md/game-embed';
 import TimelineBlock from '@/components/md/timeline-block';
 import type { ReactNode } from 'react';
 import type { Components } from 'react-markdown';
@@ -35,16 +36,18 @@ const BlockquoteOverride: Components['blockquote'] = ({ node, children }) => {
   );
 };
 
-// Embedded iframes (e.g. itch.io games): fill the column width and keep the
-// aspect ratio given by the iframe's own width/height attributes.
+// Embedded iframes (e.g. itch.io games) load only when the reader clicks Run,
+// shown until then as the poster named by `data-poster`. The iframe's own
+// width/height attributes set the aspect ratio; it fills the page width.
 const IframeOverride: Components['iframe'] = ({ node: _node, width, height, ...props }) => {
+  const {
+    'data-poster': poster,
+    'data-label': label,
+    ...iframe
+  } = props as typeof props & { 'data-poster'?: string; 'data-label'?: string };
   const w = Number(width) || 16;
   const h = Number(height) || 9;
-  return (
-    <span className='not-prose my-6 block w-full' style={{ aspectRatio: `${w} / ${h}` }}>
-      <iframe {...props} className='h-full w-full rounded-md border border-primary/20' />
-    </span>
-  );
+  return <GameEmbed {...iframe} ratio={`${w} / ${h}`} poster={poster} label={label} />;
 };
 
 // Fenced blocks whose language names a custom block (```timeline, ```gallery)
@@ -68,22 +71,32 @@ const PreOverride: Components['pre'] = ({ node, children, ...props }) => {
   return <pre {...props}>{children}</pre>;
 };
 
+/**
+ * Markdown body of a project or article. The text keeps a readable measure;
+ * blocks marked `md-wide` (game embeds, galleries, timelines) break out to the
+ * full width of this wrapper, which is a container for that reason.
+ * `centered` puts the text column in the middle, `left` keeps it flush left.
+ */
 const MarkdownWrapper = ({
   content,
   className = '',
+  align = 'left',
 }: {
   content: string
   className?: string
+  align?: 'left' | 'centered'
 }) => {
   return (
-    <div className={`prose dark:prose-invert max-w-[68ch] ${className}`}>
-      <Markdown
-        remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeRaw, [rehypeHighlight, { ignoreMissing: true }]]}
-        components={{ blockquote: BlockquoteOverride, iframe: IframeOverride, pre: PreOverride }}
-      >
-        {content}
-      </Markdown>
+    <div className={`@container md-body md-body-${align}`}>
+      <div className={`prose dark:prose-invert max-w-[68ch] ${align === 'centered' ? 'mx-auto' : ''} ${className}`}>
+        <Markdown
+          remarkPlugins={[remarkGfm]}
+          rehypePlugins={[rehypeRaw, [rehypeHighlight, { ignoreMissing: true }]]}
+          components={{ blockquote: BlockquoteOverride, iframe: IframeOverride, pre: PreOverride }}
+        >
+          {content}
+        </Markdown>
+      </div>
     </div>
   );
 };

@@ -9,9 +9,9 @@ coverImage: 'cover.png'
 preview: 'preview.png'
 description: 'A team-built cozy puzzle game about a rock that cannot walk: wake the world around you and let it carry you to the party.'
 overview: [
-  'Led a team of four through a two-month build of a wordless pixel-art puzzle game in Godot: designed the story, levels and mechanisms (windflowers, vine pipes, gravity-tilting owls, linkable crawlers, stalking yetis), and set up the team workflow of reviewed PRs, shared design docs and a common Claude Code setup.',
-  'Designed save, restart and undo around one primitive: each object puts its variables back and its state chart lands silently on the matching pose. Undo keeps whole-room snapshots at frame boundaries that share unchanged entries; the crash-safe JSON save keeps only story facts, so saves survive level edits.',
-  'Replaced physics-based movement with a grid engine where every move takes whole frames and same-frame moves settle to a unique fixed point, so outcomes never depend on update order. Built with Claude Code: 68 of the 177 team commits, backed by 589 automated tests.'
+  'Led a team of four for two months, and designed the story, the puzzle rules and the levels (8 levels, 44 rooms).',
+  'Built restart, save and undo as one system: any move can be rewound step by step, and saves keep working when levels change.',
+  'Moved everything onto a grid so puzzles always play out the same way, and set up the team workflow of code review, design docs and automated tests.'
 ]
 links: [
   {
@@ -21,10 +21,7 @@ links: [
   }
 ]
 ---
-# Enigma
-<iframe frameborder="0" src="https://itch.io/embed-upload/21533411?color=333333" allowfullscreen="" width="1280" height="760" title="Play Enigma on itch.io"></iframe>
-
-> note: about half an hour to play, in the browser
+<iframe frameborder="0" src="https://itch.io/embed-upload/21533411?color=333333" data-poster="/projects/enigma/shots/title.webp" allowfullscreen="" width="1280" height="760" title="Play Enigma on itch.io"></iframe>
 
 ## The idea
 
@@ -36,33 +33,33 @@ I designed the story, the levels and the mechanisms, built the core systems, and
 
 ## Timeline
 
-Two months, from an empty repository to version 0.2.0. The bars are the whole team's commits per day; hover a pin or an entry to find it on the ruler.
-
-> note: 39 commits on Dec 15. A long day.
+How a greybox about a robot's head became a mossy rock with a party to catch.
 
 ```timeline
-activity: 2026-10-16 | Commits per day, whole team | 1 1 0 2 1 0 0 1 0 1 1 0 0 3 0 1 2 4 9 0 1 2 0 1 0 0 2 0 0 1 2 1 0 0 0 1 2 3 3 14 2 2 3 2 0 2 3 2 3 1 1 0 2 0 11 2 5 12 9 16 39
-# Foundations
-2026-10-16 | Kickoff | The repository, and a day later the Claude Code setup every teammate's session shares: one `CLAUDE.md`, pull requests into a staging branch, and `docs/` for what we decide and why.
-2026-10-20 | Restart in place | The first architecture call: every object that changes gets a *Resettable*, and its state chart lands on the right pose without replaying anything. Save and undo were later built on the same primitive.
-2026-10-25 | Rooms in a Game | Rooms become scenes run by one Game, each with its own camera zone.
-# Factory
-2026-11-02 | The crawler | A linkable crawler, its test room and the wake-up room. The story is still set in a factory, and the head "hacks" machines.
-2026-11-03 | First web build | Ricky exports the first build for itch.io; a title screen and pause follow the same day.
-2026-11-06 | Checkpoints | A restart brings the head back to the last checkpoint it crossed.
-2026-11-11 | Version 0.1.0 | Fans, pipes, ice and springs join the factory, with a test level.
-# Grid and forest
-2026-11-16 | Grid engine and undo | Godot physics replaced by a Board that steps everything cell to cell on whole frames. That made exact undo possible, and Backspace arrived in the same pull request. | pivot
-2026-11-20 | Show, don't tell | After a team discussion, hover text gave way to visual cues: runes, rims, previews and a wand cursor.
-2026-11-22 | Saves and a world map | The game saves itself and CONTINUE carries on; a day later, a storybook map strings the levels together.
-2026-11-24 | Factory becomes forest | Story and art move to an enchanted forest. The owl, the swap stones, the tracer and the flytrap arrive, level 1-1 opens without a word, and the itch.io page goes up. | pivot
-2026-12-03 | Name the mechanic, not the skin | Code renamed after what mechanisms do, so the next reskin touches only scenes.
-# Levels
-2026-12-10 | Glass wards | Barriers become seals that pair each plate with its ward by glyph, and a mechanism the player may never touch wears a forbidden seal.
-2026-12-11 | Playtested rooms | Chapter 1 is rebuilt from rooms first designed and playtested in a web demo.
-2026-12-12 | Creatures | Tracers that take their shortest walk toward you, and a four-sided flytrap that lunges to bite.
-2026-12-14 | The frost chapter | Levels 2-1 to 2-3: yeti cubs that hunt and flytraps to feed, with rooms checked by a solver before they were built.
-2026-12-15 | Version 0.2.0 | Up to 20 save journeys on floating islands, an isometric chapter map, the ending and credits: 37 pull requests merged in one day.
+# Prototype
+2026-10-04 | Use Your Head | A week of throwaway web prototypes to find out whether one idea is fun: you are a robot's head that can't move on its own, so you hack machines, drive bodies and throw yourself across the room. We tried it in 2D, in 3D, from above, and in levels that switch between them.
+  image: /projects/enigma/history/prototype-2d.webp | The 2D greybox: the head, its signal ring, and a pair of legs to hack
+2026-10-12 | Only a head | The prototype's last chapter drops the body: sixteen levels where you are only a head, seen from above in a 3/4 view. It runs on two movement engines side by side, a grid and free movement, so we could feel the difference. The view and the factory carried into the real game.
+  image: /projects/enigma/history/prototype-factory.webp | The 3/4-view factory chapter, with its engine switch at the top right
+# Robot factory
+2026-10-16 | Production starts | The real game starts in Godot with a robot story, *Factory Settings*: an AI called Ostinato runs a robot company's factories, and you are Unit Coda, a robot head waking up in one of them. Restart, and the state machines every object still uses, arrive in the first week.
+  image: /projects/enigma/history/robot-title.webp | The factory-era title screen
+2026-11-03 | First puzzles, first build | Crawler machines, pressure plates and doors fill the first factory rooms, and the first build goes up for the team to play in the browser.
+  image: /projects/enigma/history/factory-room.webp | A factory-era room: crawler machines beside a conveyor belt
+2026-11-16 | Only the head, on a grid | We cut the body, since no level needed it, and replaced physics with a grid: everything moves cell to cell on whole frames, so a puzzle plays out the same way every time. That made exact undo possible, and Backspace arrived with it. | pivot
+2026-11-20 | No more words | The early build explained objects in hover text. After a team discussion we cut it for things the eye reads: a glow on what you can reach, and a preview of what a click will do.
+# Enchanted forest
+2026-11-23 | Who is the hero? | A robot head didn't fit where the story was going, so we drew candidates side by side, from the robot to forest creatures.
+  image: /projects/enigma/history/hero-candidates.webp | Hero candidates, starting from the robot head (top left)
+2026-11-24 | Factory becomes forest | The story moves to an enchanted forest: a careless young witch is turned into a nut by a fairy, whose stolen wand enchants everything it passes. Fans become windflowers, conveyor belts become rolling logs, and the itch.io page goes up. | pivot
+  image: /projects/enigma/history/forest-cover.webp | The first forest cover, made for the itch.io page
+2026-12-11 | Rooms that survived playtesting | Chapter 1 is rebuilt from rooms designed and playtested in a web demo first, and the old rooms are deleted.
+2026-12-12 | A mossy rock | The hero is redrawn one last time, as a mossy rock in a red headband that faces, leans, idles and looks around.
+  image: /projects/enigma/preview.png | The rock on the final itch.io cover
+# Frost and release
+2026-12-14 | The frost chapter, and a party to catch | Three snowy levels add creatures that act on their own: yeti cubs that stalk you and flytraps that bite. The story settles too: the rock was on its way to a party when it tumbled into the valley.
+  image: /projects/enigma/shots/frost-yeti.webp | Yeti cubs in the Frost Wilds
+2026-12-15 | Version 0.2.0 | Released on itch.io: 2 chapters, 8 levels and 44 rooms, with saves, a chapter map, an ending and credits.
 ```
 
 ## Gallery
@@ -76,7 +73,6 @@ activity: 2026-10-16 | Commits per day, whole team | 1 1 0 2 1 0 0 1 0 1 1 0 0 3
 /projects/enigma/shots/crawler-ward.webp | A plate's tether runs to the ward it opens
 /projects/enigma/shots/vine-pipe.webp | A vine pipe across the dark wood
 /projects/enigma/shots/owl-gravity.webp | The owl on its stump, before a turn
-/projects/enigma/shots/frost-yeti.webp | Snow, boulders, two yeti cubs and a ward
 /projects/enigma/shots/flytrap-meal.webp | A flytrap guards the path until it's fed a pinecone
 ```
 

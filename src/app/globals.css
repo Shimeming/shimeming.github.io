@@ -159,6 +159,13 @@ body {
 }
 
 /* ----------------------------------------------------------------------------
+ * Markdown bodies (src/components/markdown.tsx): a block marked .md-wide
+ * leaves the text column and spans the whole body, which is a size container.
+ * ------------------------------------------------------------------------- */
+.md-wide { width: 100cqw; max-width: none; }
+.md-body-centered .md-wide { margin-left: calc(50% - 50cqw); }
+
+/* ----------------------------------------------------------------------------
  * Diagrams written as inline SVG in markdown (<figure class="md-diagram">).
  * Classes, not colours, go in the SVG, so a diagram follows the theme.
  * ------------------------------------------------------------------------- */

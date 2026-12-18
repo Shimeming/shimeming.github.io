@@ -147,7 +147,7 @@ const ProjectPage = async ({
         {hasNote && (
           <Reveal>
             <section className='mt-10 border-t border-dashed border-primary/25 pt-6'>
-              <MarkdownWrapper content={content} />
+              <MarkdownWrapper content={content} align='centered' />
             </section>
           </Reveal>
         )}

@@ -4,11 +4,13 @@
  * it; `src/components/markdown.tsx` swaps it for a rendered component.
  *
  * ```timeline
- * activity: 2026-10-16 | Commits per day | 1 1 0 2 1
  * # Prototype
- * 2026-10-16 | Kickoff | Body, inline **markdown** allowed.
+ * 2026-10-04 | Use Your Head | Body, inline **markdown** allowed.
+ *   image: /projects/x/history/proto.webp | Optional caption
  * 2026-11-16 | Grid engine | The world moves on whole frames. | pivot
  * ```
+ *
+ * A `# Heading` starts an era; an `image:` line belongs to the event above it.
  *
  * ```gallery
  * /projects/x/shots/a.webp | Caption, inline markdown allowed
@@ -26,19 +28,21 @@ export function dayNumber(iso: string): number {
   return Math.round(Date.UTC(y, m - 1, d) / DAY_MS);
 }
 
-/** The ISO date `days` after `iso`. */
-export function addDays(iso: string, days: number): string {
-  return new Date((dayNumber(iso) + days) * DAY_MS).toISOString().slice(0, 10);
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "Oct 16", with fixed month names so every renderer prints the same text. */
+export function shortDate(iso: string): string {
+  dayNumber(iso);
+  const [, m, d] = iso.split('-').map(Number);
+  return `${MONTHS[m - 1]} ${d}`;
 }
 
 const splitCells = (line: string) => line.split('|').map((cell) => cell.trim());
 
-export interface TimelinePhase {
-  name: string;
-  /** First event date in the phase. */
-  start: string;
-  /** The next phase's start, or the timeline's end for the last phase. */
-  end: string;
+export interface TimelineImage {
+  src: string;
+  /** Inline markdown; also the image's alt text. */
+  caption: string;
 }
 
 export interface TimelineEvent {
@@ -47,86 +51,55 @@ export interface TimelineEvent {
   /** Inline markdown. */
   body: string;
   pivot: boolean;
-  /** Index into `phases`, or -1 when the block has no phases. */
-  phase: number;
+  image?: TimelineImage;
 }
 
-export interface TimelineActivity {
-  label: string;
-  start: string;
-  /** One count per day from `start`. */
-  counts: number[];
-}
-
-export interface TimelineData {
+export interface TimelineEra {
+  /** Empty for events listed before any `# Heading`. */
+  name: string;
+  /** First and last event dates in the era. */
   start: string;
   end: string;
-  phases: TimelinePhase[];
   events: TimelineEvent[];
-  activity?: TimelineActivity;
 }
 
-export function parseTimeline(source: string): TimelineData {
-  const phaseNames: string[] = [];
-  const events: TimelineEvent[] = [];
-  let activity: TimelineActivity | undefined;
+export function parseTimeline(source: string): TimelineEra[] {
+  const eras: { name: string; events: TimelineEvent[] }[] = [];
 
   for (const raw of source.split('\n')) {
     const line = raw.trim();
     if (!line) continue;
 
     if (line.startsWith('#')) {
-      phaseNames.push(line.replace(/^#+\s*/, ''));
+      eras.push({ name: line.replace(/^#+\s*/, ''), events: [] });
       continue;
     }
 
-    if (/^activity:/i.test(line)) {
-      const [start, label, counts] = splitCells(line.replace(/^activity:/i, ''));
-      dayNumber(start);
-      activity = {
-        start,
-        label: label || 'Activity',
-        counts: (counts ?? '').split(/\s+/).filter(Boolean).map(Number),
-      };
-      if (activity.counts.some((n) => !Number.isFinite(n) || n < 0)) {
-        throw new Error(`Timeline activity has a count that isn't a number: "${line}"`);
-      }
+    if (/^image:/i.test(line)) {
+      const last = eras.at(-1)?.events.at(-1);
+      if (!last) throw new Error(`Timeline image comes before any event: "${line}"`);
+      const [src, caption = ''] = splitCells(line.replace(/^image:/i, ''));
+      if (!src) throw new Error(`Timeline image has no path: "${line}"`);
+      last.image = { src, caption };
       continue;
     }
 
     const [date, title, body = '', flags = ''] = splitCells(line);
     dayNumber(date);
     if (!title) throw new Error(`Timeline event has no title: "${line}"`);
-    events.push({
-      date,
-      title,
-      body,
-      pivot: /\bpivot\b/i.test(flags),
-      phase: phaseNames.length - 1,
-    });
+    if (eras.length === 0) eras.push({ name: '', events: [] });
+    eras[eras.length - 1].events.push({ date, title, body, pivot: /\bpivot\b/i.test(flags) });
   }
 
-  if (events.length === 0) throw new Error('Timeline has no events');
+  if (eras.every((era) => era.events.length === 0)) throw new Error('Timeline has no events');
 
-  const days = events.map((e) => dayNumber(e.date));
-  let first = Math.min(...days);
-  let last = Math.max(...days);
-  if (activity && activity.counts.length > 0) {
-    first = Math.min(first, dayNumber(activity.start));
-    last = Math.max(last, dayNumber(activity.start) + activity.counts.length - 1);
-  }
-  const start = addDays('1970-01-01', first);
-  const end = addDays('1970-01-01', last);
-
-  const phases: TimelinePhase[] = phaseNames.map((name, i) => {
-    const own = events.filter((e) => e.phase === i).map((e) => dayNumber(e.date));
-    if (own.length === 0) throw new Error(`Timeline phase "${name}" has no events`);
-    return { name, start: addDays('1970-01-01', Math.min(...own)), end };
+  return eras.map((era) => {
+    if (era.events.length === 0) throw new Error(`Timeline era "${era.name}" has no events`);
+    const days = era.events.map((e) => dayNumber(e.date));
+    const first = era.events[days.indexOf(Math.min(...days))].date;
+    const last = era.events[days.indexOf(Math.max(...days))].date;
+    return { ...era, start: first, end: last };
   });
-  // Phases run back to back: each ends where the next begins.
-  for (let i = 0; i + 1 < phases.length; i++) phases[i].end = phases[i + 1].start;
-
-  return { start, end, phases, events, activity };
 }
 
 export interface GalleryItem {
