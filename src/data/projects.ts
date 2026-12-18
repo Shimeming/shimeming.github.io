@@ -1,4 +1,5 @@
 const projects = [
+  'enigma',
   'retutorial',
   'hallucination',
   'csie-council',
