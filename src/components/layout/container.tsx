@@ -18,8 +18,8 @@ const Container = ({
 
 /**
  * The default width of a detail page (a project or an article): inset 5.5rem
- * a side on wider screens. The header and the whole markdown body, media
- * included, sit in it; only the cover image spans the full Container.
+ * a side on wider screens. Everything on the page sits in it: the cover
+ * image, the header and the whole markdown body, media included.
  */
 export const readingColumn = 'mx-auto w-full max-w-none md:max-w-[calc(100%-11rem)]';
 

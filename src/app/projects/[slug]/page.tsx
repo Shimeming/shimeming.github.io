@@ -72,8 +72,8 @@ const ProjectPage = async ({
           <BackLink href='/projects'>All projects</BackLink>
         </Reveal>
 
-        {/* Figure plate */}
-        <Reveal delay={0.05}>
+        {/* Figure plate: the same width as the text */}
+        <Reveal delay={0.05} className={readingColumn}>
           <FigurePlate
             src={coverImage}
             alt={metadata.projectName}
