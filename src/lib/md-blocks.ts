@@ -7,10 +7,14 @@
  * # Prototype
  * 2026-10-04 | Use Your Head | Body, inline **markdown** allowed.
  *   image: /projects/x/history/proto.webp | Optional caption
+ *   image: /projects/x/history/opening.mp4 | A clip plays muted on a loop
  * 2026-11-16 | Grid engine | The world moves on whole frames. | pivot
+ *   compare: /x/before.webp | /x/after.webp | One room, before and after
  * ```
  *
- * A `# Heading` starts an era; an `image:` line belongs to the event above it.
+ * A `# Heading` starts an era. `image:` and `compare:` lines belong to the
+ * event above them, in order; an event with more than one is shown as a strip
+ * you can scroll through. A `compare:` pair must be the same size.
  *
  * ```gallery
  * /projects/x/shots/a.webp | Caption, inline markdown allowed
@@ -39,9 +43,14 @@ export function shortDate(iso: string): string {
 
 const splitCells = (line: string) => line.split('|').map((cell) => cell.trim());
 
-export interface TimelineImage {
+const VIDEO_EXT = /\.(mp4|webm|mov)$/i;
+
+export interface TimelineMedia {
+  kind: 'image' | 'video' | 'compare';
   src: string;
-  /** Inline markdown; also the image's alt text. */
+  /** For `compare`: the after image, the same size as `src`. */
+  after?: string;
+  /** Inline markdown; also the alt text. */
   caption: string;
 }
 
@@ -51,7 +60,7 @@ export interface TimelineEvent {
   /** Inline markdown. */
   body: string;
   pivot: boolean;
-  image?: TimelineImage;
+  media: TimelineMedia[];
 }
 
 export interface TimelineEra {
@@ -75,12 +84,20 @@ export function parseTimeline(source: string): TimelineEra[] {
       continue;
     }
 
-    if (/^image:/i.test(line)) {
+    const media = line.match(/^(image|compare):(.*)$/i);
+    if (media) {
       const last = eras.at(-1)?.events.at(-1);
-      if (!last) throw new Error(`Timeline image comes before any event: "${line}"`);
-      const [src, caption = ''] = splitCells(line.replace(/^image:/i, ''));
-      if (!src) throw new Error(`Timeline image has no path: "${line}"`);
-      last.image = { src, caption };
+      if (!last) throw new Error(`Timeline media comes before any event: "${line}"`);
+      const cells = splitCells(media[2]);
+      if (media[1].toLowerCase() === 'compare') {
+        const [src, after, caption = ''] = cells;
+        if (!src || !after) throw new Error(`Timeline compare needs a before and an after: "${line}"`);
+        last.media.push({ kind: 'compare', src, after, caption });
+      } else {
+        const [src, caption = ''] = cells;
+        if (!src) throw new Error(`Timeline image has no path: "${line}"`);
+        last.media.push({ kind: VIDEO_EXT.test(src) ? 'video' : 'image', src, caption });
+      }
       continue;
     }
 
@@ -88,7 +105,7 @@ export function parseTimeline(source: string): TimelineEra[] {
     dayNumber(date);
     if (!title) throw new Error(`Timeline event has no title: "${line}"`);
     if (eras.length === 0) eras.push({ name: '', events: [] });
-    eras[eras.length - 1].events.push({ date, title, body, pivot: /\bpivot\b/i.test(flags) });
+    eras[eras.length - 1].events.push({ date, title, body, pivot: /\bpivot\b/i.test(flags), media: [] });
   }
 
   if (eras.every((era) => era.events.length === 0)) throw new Error('Timeline has no events');
@@ -110,8 +127,6 @@ export interface GalleryItem {
   /** Span the gallery's full width. */
   wide: boolean;
 }
-
-const VIDEO_EXT = /\.(mp4|webm|mov)$/i;
 
 export function parseGallery(source: string): GalleryItem[] {
   return source

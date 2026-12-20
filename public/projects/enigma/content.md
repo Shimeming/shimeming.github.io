@@ -33,33 +33,40 @@ I designed the story, the levels and the mechanisms, and built the core systems.
 
 ## Timeline
 
-How a greybox about a robot's head became a mossy rock with a party to catch.
+A journal of how the game evolved: how we got here from a game about a robot.
 
 ```timeline
 # Prototype
-2026-10-04 | Use Your Head | A week of throwaway web prototypes to find out whether one idea is fun: you are a robot's head that can't move on its own, so you hack machines, drive bodies and throw yourself across the room. We tried it in 2D, in 3D, from above, and in levels that switch between them.
-  image: /projects/enigma/history/prototype-2d.webp | The 2D greybox: the head, its signal ring, and a pair of legs to hack
-2026-10-12 | Only a head | The prototype's last chapter drops the body: sixteen levels where you are only a head, seen from above in a 3/4 view. It runs on two movement engines side by side, a grid and free movement, so we could feel the difference. The view and the factory carried into the real game.
-  image: /projects/enigma/history/prototype-factory.webp | The 3/4-view factory chapter, with its engine switch at the top right
+2026-10-02 | The idea | We came up with the idea for a puzzle game about moving without moving.
+2026-10-04 | Use Your Head | A week of throwaway web prototypes to find out whether one idea is fun: you are a robot's head that can't move on its own, so you hack machines, drive bodies and throw yourself across the room. We tried different mechanisms and camera views, and came away sure this direction was worth pursuing.
+  image: /projects/enigma/history/prototype-2d.webp | 2D, from the side: the head, its signal ring, and a pair of legs to hack
+  image: /projects/enigma/history/prototype-3d.webp | 3D, behind the head: riding a body to a cracked floor
+  image: /projects/enigma/history/prototype-overlook.webp | From above: a yard of conveyor belts
+2026-10-12 | A 3/4 view, and a story | To focus on puzzles we dropped the side view, which suits a platformer more than a puzzle game. We wanted the game to feel more like *Undertale*, with more storytelling and character, and mechanisms that fit the story. After many discussions we wrote one about robots and the end of the world: a robot company's factories leak a gas that puts the world to sleep, and twenty years later Coda, a defective robot head left in the scrapyard, wakes up when the power comes back. We then built a new prototype in a 3/4 view with Claude.
+  image: /projects/enigma/history/prototype-factory.webp | The 3/4-view factory, with its two movement engines at the top right
+  image: /projects/enigma/history/prototype-opening.mp4 | The prototype's opening: the head on its way to be scrapped, twenty years earlier (1.5× speed)
 # Robot factory
-2026-10-16 | Production starts | The real game starts in Godot with a robot story, *Factory Settings*: an AI called Ostinato runs a robot company's factories, and you are Unit Coda, a robot head waking up in one of them. Restart, and the state machines every object still uses, arrive in the first week.
+2026-10-16 | Production starts | We started the real game in Godot and built the essential systems first.
   image: /projects/enigma/history/robot-title.webp | The factory-era title screen
-2026-11-03 | First puzzles, first build | Crawler machines, pressure plates and doors fill the first factory rooms, and the first build goes up for the team to play in the browser.
+2026-11-03 | First puzzles | With those systems in place we built our first puzzles. They weren't clever or much fun yet, but they were the first playable rooms in the engine.
   image: /projects/enigma/history/factory-room.webp | A factory-era room: crawler machines beside a conveyor belt
-2026-11-16 | Only the head, on a grid | We cut the body, since no level needed it, and replaced physics with a grid: everything moves cell to cell on whole frames, so a puzzle plays out the same way every time. That made exact undo possible, and Backspace arrived with it. | pivot
-2026-11-20 | No more words | The early build explained objects in hover text. After a team discussion we cut it for things the eye reads: a glow on what you can reach, and a preview of what a click will do.
+2026-11-16 | Keep only what we need | Some systems and mechanisms we had built weren't being used, and likely wouldn't be soon. With AI it's easy to build a lot; the hard question is what's needed, since every extra makes the code harder to maintain and is one more thing to support in each level. So we kept the minimum and corrected course as we went: the robot's body went, physics gave way to a grid, and the dialogue and text went too, since players might not have the patience to read it all and the game is more fun without it. | pivot
 # Enchanted forest
-2026-11-23 | Who is the hero? | A robot head didn't fit where the story was going, so we drew candidates side by side, from the robot to forest creatures.
-  image: /projects/enigma/history/hero-candidates.webp | Hero candidates, starting from the robot head (top left)
-2026-11-24 | Factory becomes forest | The story moves to an enchanted forest: a careless young witch is turned into a nut by a fairy, whose stolen wand enchants everything it passes. Fans become windflowers, conveyor belts become rolling logs, and the itch.io page goes up. | pivot
-  image: /projects/enigma/history/forest-cover.webp | The first forest cover, made for the itch.io page
-2026-12-11 | Rooms that survived playtesting | Chapter 1 is rebuilt from rooms designed and playtested in a web demo first, and the old rooms are deleted.
-2026-12-12 | A mossy rock | The hero is redrawn one last time, as a mossy rock in a red headband that faces, leans, idles and looks around.
-  image: /projects/enigma/preview.png | The rock on the final itch.io cover
+2026-11-24 | A simpler world | With so little storytelling left, there was no reason to keep a complicated world of robots. We swapped it for a simpler, lighter and less confining one: a careless young witch is turned into a nut by a fairy, who steals her wand and enchants everything she passes. The factory's machines became forest things: fans became flowers, crates became stones, crawlers became ladybugs. | pivot
+  compare: /projects/enigma/history/fan-room-factory.webp | /projects/enigma/history/fan-room-forest.webp | The same fan room in factory art (Nov 21) and forest art (Nov 24)
+  compare: /projects/enigma/history/ice-room-factory.webp | /projects/enigma/history/ice-room-forest.webp | An ice rink of crawlers, before and after the reskin
+  image: /projects/enigma/history/opening-comic.webp | The new opening, a comic page: the witch, the fairy and the stolen wand
+2026-12-11 | Rooms that survived playtesting | Chapter 1 is rebuilt from 31 rooms designed and playtested in a web demo first, and the old rooms are deleted.
+  image: /projects/enigma/history/chapter1-gust.webp | Gust, chapter 1's first room after the rebuild
+  image: /projects/enigma/history/chapter1-relay.webp | Relay, the room after it
+2026-12-12 | A mossy rock | After several rounds of discussion and many drafts, we finally knew what our hero looks like: a mossy rock.
+  image: /projects/enigma/history/rock-idle.mp4 | The rock at rest, between gestures
+2026-12-13 | A party to get to | We updated the story: the rock is invited to a party with its friends, sets off with a present, and tumbles down a hill into the forest. The opening is now this short animation.
+  image: /projects/enigma/history/rock-opening.mp4 | The opening, from the invitation to the fall
 # Frost and release
-2026-12-14 | The frost chapter, and a party to catch | Three snowy levels add creatures that act on their own: yeti cubs that stalk you and flytraps that bite. The story settles too: the rock was on its way to a party when it tumbled into the valley.
-  image: /projects/enigma/shots/frost-yeti.webp | Yeti cubs in the Frost Wilds
-2026-12-15 | Version 0.2.0 | Released on itch.io: 2 chapters, 8 levels and 44 rooms, with saves, a chapter map, an ending and credits.
+2026-12-14 | The frost chapter | A new scene and a new set of levels, the Frost Wilds: a snowy backdrop and new mechanisms, yeti cubs that stalk you and flytraps that bite.
+  image: /projects/enigma/history/frost-rooms.webp | Level 2-1, the first frost level: a yeti cub among snowy boulders
+2026-12-15 | Demo day | We shared the game with the class and with game developers from the industry, and released version 0.2.0 on itch.io the same day.
 ```
 
 ## Gallery

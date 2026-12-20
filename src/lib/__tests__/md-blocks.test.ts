@@ -18,6 +18,8 @@ describe('parseTimeline', () => {
 # Prototype
 2026-10-04 | Use Your Head | A robot **head**.
   image: /h/proto.webp | The 2D greybox
+  image: /h/opening.mp4
+  compare: /h/before.webp | /h/after.webp | One room
 2026-10-12 | Factory view
 # Forest
 2026-11-24 | Factory becomes forest | New story. | pivot
@@ -31,11 +33,15 @@ describe('parseTimeline', () => {
     ]);
   });
 
-  test('reads bodies, pivots and the image under an event', () => {
+  test('reads bodies, pivots and the media under an event, in order', () => {
     const [first, second] = eras[0].events;
     expect(first.body).toBe('A robot **head**.');
-    expect(first.image).toEqual({ src: '/h/proto.webp', caption: 'The 2D greybox' });
-    expect(second.image).toBeUndefined();
+    expect(first.media).toEqual([
+      { kind: 'image', src: '/h/proto.webp', caption: 'The 2D greybox' },
+      { kind: 'video', src: '/h/opening.mp4', caption: '' },
+      { kind: 'compare', src: '/h/before.webp', after: '/h/after.webp', caption: 'One room' },
+    ]);
+    expect(second.media).toEqual([]);
     expect(eras[1].events[0].pivot).toBe(true);
     expect(first.pivot).toBe(false);
   });
@@ -50,6 +56,7 @@ describe('parseTimeline', () => {
     expect(() => parseTimeline('2026-01-01 |')).toThrow(/title/);
     expect(() => parseTimeline('# Only an era')).toThrow(/no events/);
     expect(() => parseTimeline('image: /a.webp')).toThrow(/before any event/);
+    expect(() => parseTimeline('2026-01-01 | One\ncompare: /a.webp')).toThrow(/before and an after/);
   });
 });
 

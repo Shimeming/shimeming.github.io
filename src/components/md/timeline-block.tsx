@@ -1,30 +1,49 @@
 import Reveal from '@/components/ui/reveal';
-import { parseTimeline, shortDate, type TimelineEvent } from '@/lib/md-blocks';
+import { parseTimeline, shortDate, type TimelineEvent, type TimelineMedia } from '@/lib/md-blocks';
+import CompareSlider from './compare-slider';
 import InlineMarkdown, { plainText } from './inline-markdown';
+import MediaStrip from './media-strip';
+
+/** One picture, clip or before/after pair in a 16:10 frame, with its caption. */
+const MediaSlide = ({ item, fallback }: { item: TimelineMedia; fallback: string }) => {
+  const alt = plainText(item.caption) || fallback;
+  return (
+    <figure>
+      <div className='aspect-[16/10] bg-[#0b0f14]'>
+        {item.kind === 'compare' && item.after ? (
+          <CompareSlider before={item.src} after={item.after} label={alt} />
+        ) : item.kind === 'video' ? (
+          <video src={item.src} aria-label={alt} autoPlay muted loop playsInline preload='metadata' className='h-full w-full object-contain' />
+        ) : (
+          <a href={item.src} target='_blank' rel='noopener noreferrer' className='block h-full outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary'>
+            {/* eslint-disable-next-line @next/next/no-img-element -- static export, images ship as-is */}
+            <img src={item.src} alt={alt} loading='lazy' decoding='async' className='h-full w-full object-contain' />
+          </a>
+        )}
+      </div>
+      {item.caption && (
+        <figcaption className='px-4 py-2 font-mono text-[11px] leading-snug text-muted'>
+          <InlineMarkdown>{item.caption}</InlineMarkdown>
+        </figcaption>
+      )}
+    </figure>
+  );
+};
 
 /** One event's card: the date (phones only; wider screens show it left of the
- *  spine), title and body, with the event's image beside them on wide screens
- *  and above them on phones. */
+ *  spine), title and body, with the event's media beside them on wide screens
+ *  and above them on phones. Several pieces of media make a strip to scroll. */
 const EventCard = ({ event }: { event: TimelineEvent }) => (
   <article className='overflow-hidden rounded-xl border border-primary/20 bg-surface md:flex'>
-    {event.image && (
-      <figure className='border-b border-primary/15 bg-surfaceFlat md:w-[48%] md:shrink-0 md:border-b-0 md:border-r'>
-        <a href={event.image.src} target='_blank' rel='noopener noreferrer' className='block'>
-          {/* eslint-disable-next-line @next/next/no-img-element -- static export, images ship as-is */}
-          <img
-            src={event.image.src}
-            alt={plainText(event.image.caption) || event.title}
-            loading='lazy'
-            decoding='async'
-            className='block w-full'
-          />
-        </a>
-        {event.image.caption && (
-          <figcaption className='px-4 py-2 font-mono text-[11px] leading-snug text-muted'>
-            <InlineMarkdown>{event.image.caption}</InlineMarkdown>
-          </figcaption>
-        )}
-      </figure>
+    {event.media.length > 0 && (
+      <div className='border-b border-primary/15 bg-surfaceFlat md:w-[55%] md:shrink-0 md:border-b-0 md:border-r'>
+        <MediaStrip
+          label={event.title}
+          slides={event.media.map((item, i) => (
+            <MediaSlide key={i} item={item} fallback={event.title} />
+          ))}
+        />
+      </div>
     )}
     <div className='p-4 sm:p-5 md:self-center md:px-6'>
       <p className='flex flex-wrap items-baseline gap-x-3 font-mono text-[11px] text-muted'>
@@ -46,7 +65,7 @@ const EventCard = ({ event }: { event: TimelineEvent }) => (
 /**
  * A ```timeline fenced block (syntax in `src/lib/md-blocks.ts`): a vertical
  * timeline with its spine down the left. On wide screens each date sits left
- * of the spine and its card fills the rest of the width, image beside text;
+ * of the spine and its card fills the rest of the width, media beside text;
  * on phones the date moves into the card. Each era opens with a label on the
  * spine.
  */
