@@ -3,6 +3,7 @@ import Markdown from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
+import { readingColumn } from '@/components/layout/container';
 import GalleryBlock from '@/components/md/gallery-block';
 import GameEmbed from '@/components/md/game-embed';
 import TimelineBlock from '@/components/md/timeline-block';
@@ -72,16 +73,15 @@ const PreOverride: Components['pre'] = ({ node, children, ...props }) => {
 };
 
 /**
- * Markdown body of a project or article. The text column sits in the middle,
- * inset 5.5rem on each side on wider screens, so it starts where a timeline's
- * era labels do; blocks marked `md-wide` (game embeds, galleries, timelines)
+ * Markdown body of a project or article. The text keeps to the detail page's
+ * reading column; blocks marked `md-wide` (game embeds, galleries, timelines)
  * break out to the full width of this wrapper, which is a container for that
  * reason.
  */
 const MarkdownWrapper = ({ content, className = '' }: { content: string, className?: string }) => {
   return (
     <div className='@container md-body'>
-      <div className={`prose dark:prose-invert mx-auto max-w-none md:max-w-[calc(100%-11rem)] ${className}`}>
+      <div className={`prose dark:prose-invert ${readingColumn} ${className}`}>
         <Markdown
           remarkPlugins={[remarkGfm]}
           rehypePlugins={[rehypeRaw, [rehypeHighlight, { ignoreMissing: true }]]}

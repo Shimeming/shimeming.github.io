@@ -1,7 +1,7 @@
 import { type Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import Container from '@/components/layout/container';
+import Container, { readingColumn } from '@/components/layout/container';
 import LinkIcon from '@/components/link-icon';
 import MarkdownWrapper from '@/components/markdown';
 import BackLink from '@/components/ui/back-link';
@@ -68,7 +68,7 @@ const ProjectPage = async ({
   return (
     <main className='pb-20 pt-6'>
       <Container>
-        <Reveal>
+        <Reveal className={readingColumn}>
           <BackLink href='/projects'>All projects</BackLink>
         </Reveal>
 
@@ -82,8 +82,8 @@ const ProjectPage = async ({
           />
         </Reveal>
 
-        {/* Title, spec table, abstract, links */}
-        <Reveal delay={0.1}>
+        {/* Title, spec table, abstract, links: in the reading column, like the text below */}
+        <Reveal delay={0.1} className={readingColumn}>
           {/* Title */}
           <h1 className='mt-6 font-display text-3xl font-semibold tracking-tight text-primary sm:text-4xl'>
             {metadata.projectName}
@@ -146,7 +146,8 @@ const ProjectPage = async ({
         {/* Long-form notes */}
         {hasNote && (
           <Reveal>
-            <section className='mt-10 border-t border-dashed border-primary/25 pt-6'>
+            <section className='mt-10'>
+              <hr className={`${readingColumn} mb-6 border-t border-dashed border-primary/25`} />
               <MarkdownWrapper content={content} />
             </section>
           </Reveal>

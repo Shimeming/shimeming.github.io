@@ -1,6 +1,6 @@
 import { type Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import Container from '@/components/layout/container';
+import Container, { readingColumn } from '@/components/layout/container';
 import MarkdownWrapper from '@/components/markdown';
 import JsonLd from '@/components/seo/json-ld';
 import BackLink from '@/components/ui/back-link';
@@ -68,12 +68,12 @@ const ArticlePage = async ({
     <main className='pb-20'>
       <JsonLd data={blogPostingSchema} />
       <Container className='pt-8'>
-        <Reveal>
+        <Reveal className={readingColumn}>
           <BackLink href='/articles'>All articles</BackLink>
         </Reveal>
 
         {/* Blueprint header */}
-        <Reveal delay={0.05}>
+        <Reveal delay={0.05} className={readingColumn}>
           <header className='mb-8 border-b border-primary/25 pb-4'>
             <h1 className='font-display text-[28px] font-semibold leading-tight tracking-[-0.02em] text-foreground sm:text-[34px]'>
               {metadata.title}

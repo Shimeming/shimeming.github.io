@@ -25,11 +25,11 @@ links: [
 
 ## The idea
 
-You are a rock that can't walk. All you can do is click: anything inside your glowing reach ring wakes up and does its one job, and the puzzle is getting those jobs to carry you where you need to go. Windflowers blow you along, vine pipes swallow you and spit you out, an owl tilts the room's gravity, and a sleeping crawler, once linked, can be steered to push things. In the frost chapter the world pushes back: yeti cubs take a step toward you for every step you take, and flytraps bite whatever stands beside them until they're fed.
+The core idea is "moving without moving". You are a rock that can't walk, so the only way forward is to use the things around you: wake them up, and let them carry you. Each new object is first shown on its own, so you learn how it behaves; later rooms ask you to combine them, in the right order, to get yourself through.
 
-There are no words in the game. Every rule is taught by sight, sound and animation, and the keys for undo (Backspace) and reveal (Shift) are carved on stones in the first level.
+Our main principle was to keep the game intuitive. There are no words in it: players explore and work things out for themselves, and every rule is taught by sight, sound and animation.
 
-I designed the story, the levels and the mechanisms, built the core systems, and ran the team of four.
+I designed the story, the levels and the mechanisms, and built the core systems. I was also the project manager for our team of four, keeping the work on track and leading our discussions.
 
 ## Timeline
 
