@@ -1,6 +1,7 @@
 import Reveal from '@/components/ui/reveal';
 import { parseTimeline, shortDate, type TimelineEvent, type TimelineMedia } from '@/lib/md-blocks';
 import CompareSlider from './compare-slider';
+import ImageZoom from './image-zoom';
 import InlineMarkdown, { plainText } from './inline-markdown';
 import MediaStrip from './media-strip';
 
@@ -15,10 +16,10 @@ const MediaSlide = ({ item, fallback }: { item: TimelineMedia; fallback: string 
         ) : item.kind === 'video' ? (
           <video src={item.src} aria-label={alt} autoPlay muted loop playsInline preload='metadata' className='h-full w-full object-contain' />
         ) : (
-          <a href={item.src} target='_blank' rel='noopener noreferrer' className='block h-full outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary'>
+          <ImageZoom src={item.src} alt={alt} caption={item.caption && <InlineMarkdown>{item.caption}</InlineMarkdown>} className='block h-full outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary'>
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, images ship as-is */}
             <img src={item.src} alt={alt} loading='lazy' decoding='async' className='h-full w-full object-contain' />
-          </a>
+          </ImageZoom>
         )}
       </div>
       {item.caption && (
