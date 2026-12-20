@@ -36,7 +36,7 @@ const MediaSlide = ({ item, fallback }: { item: TimelineMedia; fallback: string 
 const EventCard = ({ event }: { event: TimelineEvent }) => (
   <article className='overflow-hidden rounded-xl border border-primary/20 bg-surface md:flex'>
     {event.media.length > 0 && (
-      <div className='border-b border-primary/15 bg-surfaceFlat md:w-[55%] md:shrink-0 md:border-b-0 md:border-r'>
+      <div className='border-b border-primary/15 bg-surfaceFlat md:w-[40%] md:shrink-0 md:border-b-0 md:border-r'>
         <MediaStrip
           label={event.title}
           slides={event.media.map((item, i) => (

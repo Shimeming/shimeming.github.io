@@ -81,31 +81,6 @@ A journal of how the game evolved: how we got here from a game about a robot.
 /projects/enigma/shots/vine-pipe.webp | A vine pipe across the dark wood
 /projects/enigma/shots/owl-gravity.webp | The owl on its stump, before a turn
 /projects/enigma/shots/flytrap-meal.webp | A flytrap guards the path until it's fed a pinecone
-```
-
-## Designing around one verb
-
-A rock that can't walk has one verb, so all the variety has to live in what a click wakes up. Each mechanism does exactly one thing, and the interest comes from combining them:
-
-| Mechanism | What it does | What it asks of the player |
-|---|---|---|
-| Windflower | a click sets it blowing down its lane, until something blocks the wind | where will I stop? |
-| Vine pipe | carries whatever enters one mouth out of the other | what goes in first? |
-| Owl | a click turns it, tilting the whole room's gravity | which way is "down" for everything else? |
-| Crawler | a click links it, and the arrow keys steer it to push things | a second body, with its own reach |
-| Plate and ward | a weight on the plate opens its ward | what can I leave standing on it? |
-| Yeti cub | steps toward you each time you move | every move I make, it makes too |
-| Flytrap | bites on all four sides until it's fed once | a crate is a wall first, then a meal |
-
-Two rules kept the design honest. First, **the player plans what happens**: nothing important happens to you by itself, so a loss is always a plan you can read back. Second, **no words**: the early build explained each object in hover text, and after a team discussion we cut it for cues the eye picks up (a rim on what you can reach, a preview of what a click will do, a tether from each plate to its ward).
-
-Undo is a design feature as much as a system. Holding Backspace glides the room back step by step, so trying a wrong idea costs nothing, and the rooms can afford to be hard.
-
-## Level design
-
-Two chapters, 8 levels, 44 rooms. Each room is named for the one idea it teaches: *Gust*, *Relay*, *Two Keys*, *Held Back*, *Bait*, *Pace for Two*, *Mail the Doorman*.
-
-```gallery
 /projects/enigma/levels/level1-1.webp | 1-1 Windflower Meadow, six rooms | wide
 /projects/enigma/levels/level2-2.webp | 2-2 The Flytraps Feed, five rooms | wide
 /projects/enigma/levels/level1-2.webp | 1-2 Logging Glade, six rooms
@@ -115,17 +90,6 @@ Two chapters, 8 levels, 44 rooms. Each room is named for the one idea it teaches
 /projects/enigma/levels/level2-1.webp | 2-1 The Yeti Hunts, four rooms
 /projects/enigma/levels/level2-3.webp | 2-3 The Yeti Post, four rooms
 ```
-
-Whole levels as rendered by the game, each room a lit clearing in the forest. Click one for full size.
-
-What makes a good room, as we wrote it down:
-
-- **The puzzle is reshaping how things move.** You move blockers, change what pushes things, and open and shut ways through. Where the rock stops matters twice: it decides what you can reach, and where anything following you walks.
-- **Pieces have more than one job.** A crate is first a wall, and then a meal.
-- **Two or three tricks combine.** A room built on one trick is too thin.
-- **Every piece is needed**, down to a lone wall.
-
-For the frost chapter I designed rooms in a sketch kit before building anything in Godot. It models the game's rules on one clock, and a search fills in the parts of a hand-drawn frame I leave open. A room is kept only if a solver shows it can be won, the obvious first move loses, and removing any single piece makes it unwinnable. Then it becomes a playable page for the team to try, and only the rooms we accept get built.
 
 ## Architecture: decisions and why
 
@@ -199,27 +163,3 @@ Each saved object is named by an ID a tool stamps when it's placed, never by its
 - **Cutscenes are states, not coroutines.** An `await` keeps its place on the call stack, where a restart can't reach it, so it would resume inside the next attempt.
 - **No hidden global game state.** Screens get what they need handed in, so the game runs alone in tests and any room can be played on its own.
 - **Code names the mechanic; the scene names its skin.** When the story moved from a factory to a forest, the tilter became an owl and no code was renamed.
-
-## The team, and how we worked
-
-| Who | Main work |
-|---|---|
-| shimeming (me) | story, level and mechanism design; engine, restart, save and undo; the team's workflow |
-| RickyChou030 | audio and music, building chapter 1, cutscenes and credits, the web build, store page and trailer |
-| tsai815 | crawler families, glass wards, the reach and greying cues, the twin prototype |
-| tzuramisu | art: the rock, tiles and ponds, the yeti and flytrap, the isometric chapter map |
-
-Four people, each working with Claude Code, in one repository. What kept that from turning into four codebases:
-
-- **One set of instructions.** A shared `CLAUDE.md`, pull requests into a staging branch (only tagged releases reach main), and a review skill every branch runs before its pull request.
-- **Decisions written down.** `docs/decisions.md` holds 140-odd entries, each what we chose and why, so a teammate's session doesn't re-argue a settled question.
-- **Tools anyone can reuse.** 43 scripts for Claude sessions, from a room builder and a save-ID stamper to audio loudness checks and the level renderer behind the maps above.
-- **Art without a bottleneck.** Art, timing and sound live in scenes the artist can open and tune in the editor, not in code.
-
-About 590 automated tests guard the rules, from the Board's same-frame cases to a scan that every plate's press has a matching release.
-
-## What I'd change
-
-- **Saves diff against the scene's defaults**, so "set back to the old default" and "never changed" look the same. Change a default, and a player's save silently follows it.
-- **Undo is exact only if every mechanism declares its half-done state.** A forgotten field is a silent desync that only a test catches; I'd generate that capture rather than hand-write it.
-- **State chart guards are strings**, checked only at runtime. A typo fails while playing, not while compiling.
