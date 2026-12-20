@@ -17,10 +17,9 @@ const Container = ({
 };
 
 /**
- * The default width of a detail page (a project or an article): its text,
- * title and spec table sit in this column, inset 5.5rem a side on wider
- * screens, while media (cover, game embeds, galleries, timelines) span the
- * whole Container. Timelines put their era labels on the same 5.5rem line.
+ * The default width of a detail page (a project or an article): inset 5.5rem
+ * a side on wider screens. The header and the whole markdown body, media
+ * included, sit in it; only the cover image spans the full Container.
  */
 export const readingColumn = 'mx-auto w-full max-w-none md:max-w-[calc(100%-11rem)]';
 

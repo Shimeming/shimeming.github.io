@@ -73,14 +73,13 @@ const PreOverride: Components['pre'] = ({ node, children, ...props }) => {
 };
 
 /**
- * Markdown body of a project or article. The text keeps to the detail page's
- * reading column; blocks marked `md-wide` (game embeds, galleries, timelines)
- * break out to the full width of this wrapper, which is a container for that
- * reason.
+ * Markdown body of a project or article. Everything in it, text and media
+ * (game embeds, galleries, timelines) alike, keeps to the detail page's
+ * reading column.
  */
 const MarkdownWrapper = ({ content, className = '' }: { content: string, className?: string }) => {
   return (
-    <div className='@container md-body'>
+    <div className='md-body'>
       <div className={`prose dark:prose-invert ${readingColumn} ${className}`}>
         <Markdown
           remarkPlugins={[remarkGfm]}

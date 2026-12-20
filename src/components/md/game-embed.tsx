@@ -17,7 +17,7 @@ const GameEmbed = ({ ratio, poster, label = 'Run game', title, ...iframe }: Prop
   const [running, setRunning] = useState(false);
 
   return (
-    <span className='not-prose md-wide my-8 block'>
+    <span className='not-prose my-8 block'>
       <span
         className='relative block overflow-hidden rounded-lg border border-primary/20 bg-[#0b0f14]'
         style={{ aspectRatio: ratio }}

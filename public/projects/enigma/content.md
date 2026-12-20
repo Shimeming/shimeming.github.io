@@ -21,8 +21,6 @@ links: [
   }
 ]
 ---
-<iframe frameborder="0" src="https://itch.io/embed-upload/21533411?color=333333" data-poster="/projects/enigma/shots/title.webp" allowfullscreen="" width="1280" height="760" title="Play Enigma on itch.io"></iframe>
-
 ## The idea
 
 The core idea is "moving without moving". You are a rock that can't walk, so the only way forward is to use the things around you: wake them up, and let them carry you. Each new object is first shown on its own, so you learn how it behaves; later rooms ask you to combine them, in the right order, to get yourself through.
@@ -30,6 +28,8 @@ The core idea is "moving without moving". You are a rock that can't walk, so the
 Our main principle was to keep the game intuitive. There are no words in it: players explore and work things out for themselves, and every rule is taught by sight, sound and animation.
 
 I designed the story, the levels and the mechanisms, and built the core systems. I was also the project manager for our team of four, keeping the work on track and leading our discussions.
+
+<iframe frameborder="0" src="https://itch.io/embed-upload/21533411?color=333333" data-poster="/projects/enigma/shots/title.webp" allowfullscreen="" width="1280" height="760" title="Play Enigma on itch.io"></iframe>
 
 ## Timeline
 

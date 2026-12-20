@@ -7,7 +7,7 @@ import InlineMarkdown, { plainText } from './inline-markdown';
 const GalleryBlock = ({ source }: { source: string }) => {
   const items = parseGallery(source);
   return (
-    <div className='not-prose md-wide my-10 grid gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3'>
+    <div className='not-prose my-10 grid gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3'>
       {items.map((item) => {
         const label = plainText(item.caption);
         const frame = 'block w-full rounded-md border border-primary/20 bg-surfaceFlat';

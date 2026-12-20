@@ -54,7 +54,7 @@ const TimelineBlock = ({ source }: { source: string }) => {
   const eras = parseTimeline(source);
 
   return (
-    <div className='not-prose md-wide my-12'>
+    <div className='not-prose my-12'>
       <div className='relative'>
         {/* Spine: x = 11px on phones; on wide screens, past the 5.5rem date column and half the 2.5rem gap */}
         <div aria-hidden='true' className='absolute inset-y-2 left-[11px] w-px bg-primary/25 md:left-[6.75rem]' />
@@ -62,7 +62,7 @@ const TimelineBlock = ({ source }: { source: string }) => {
         {eras.map((era, e) => (
           <section key={e} className='relative pb-12 last:pb-0'>
             {era.name && (
-              <Reveal className='relative mb-6 pl-7 md:pl-[5.5rem]'>
+              <Reveal className='relative mb-6 pl-7 md:pl-0'>
                 <h3 className='inline-flex flex-wrap items-baseline gap-x-2 rounded-full border border-primary/30 bg-background px-3.5 py-1'>
                   <span className='font-mono text-[11px] font-bold uppercase tracking-widest text-primary'>
                     {String(e + 1).padStart(2, '0')} · {era.name}
