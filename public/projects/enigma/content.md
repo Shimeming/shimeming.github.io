@@ -71,23 +71,35 @@ A journal of how the game evolved: how we got here from a game about a robot.
 
 ## Gallery
 
+### In motion
+
 ```gallery
 /projects/enigma/clips/wind-and-seals.mp4 | Windflowers blow the rock along, and a chime shatters a glass ward
 /projects/enigma/clips/crawler-and-pipe.mp4 | A linked crawler pushes, and a vine pipe carries what it swallows
 /projects/enigma/clips/owl-gravity.mp4 | Turning the owl tilts the room's moonlight gravity
 /projects/enigma/clips/frost-creatures.mp4 | The Frost Wilds: yeti cubs stalk and flytraps bite
+```
+
+### Rooms
+
+```gallery
 /projects/enigma/shots/meadow-wind.webp | Windflower Meadow, where a carved stone teaches Backspace
 /projects/enigma/shots/crawler-ward.webp | A plate's tether runs to the ward it opens
 /projects/enigma/shots/vine-pipe.webp | A vine pipe across the dark wood
 /projects/enigma/shots/owl-gravity.webp | The owl on its stump, before a turn
 /projects/enigma/shots/flytrap-meal.webp | A flytrap guards the path until it's fed a pinecone
-/projects/enigma/levels/level1-1.webp | 1-1 Windflower Meadow, six rooms | wide
-/projects/enigma/levels/level2-2.webp | 2-2 The Flytraps Feed, five rooms | wide
+```
+
+### Level maps
+
+```gallery
+/projects/enigma/levels/level1-1.webp | 1-1 Windflower Meadow, six rooms
 /projects/enigma/levels/level1-2.webp | 1-2 Logging Glade, six rooms
 /projects/enigma/levels/level1-3.webp | 1-3 Old Wood, six rooms
 /projects/enigma/levels/level1-4.webp | 1-4 Root Hollow, six rooms
 /projects/enigma/levels/level1-5.webp | 1-5 Fairy Grove, seven rooms
 /projects/enigma/levels/level2-1.webp | 2-1 The Yeti Hunts, four rooms
+/projects/enigma/levels/level2-2.webp | 2-2 The Flytraps Feed, five rooms
 /projects/enigma/levels/level2-3.webp | 2-3 The Yeti Post, four rooms
 ```
 
