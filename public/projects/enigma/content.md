@@ -115,6 +115,12 @@ Each object's behaviour is a state chart, built with the [Godot State Charts](ht
 
 Once the variables are back, every state chart restarts from an *Init* state that jumps straight to the state they call for. So no feature needs its own deserializer, no mechanism needs an inverse for each action, and a restart lands on the open door instead of watching it open again. The passes run in that order (every object's variables first, then every chart) because a chart reset early would read a neighbour's stale value.
 
+**Why this way.** Restart, load and undo all answer the same question: what should every object look like right now? We wanted each new mechanism to answer it once, by listing its variables, and borrowed the two-pass reset from [MonoFSM](https://github.com/RED-CANDLE-GAMES-CO-LTD/MonoFSM), the state machine library behind *Nine Sols*. What we weighed:
+
+- **Separate code for each feature**: every mechanism would need a reset, a loader and an undo, three paths that drift apart as the game grows.
+- **Saving the state charts themselves** (the addon can serialize them): the saved internals break whenever someone edits a chart, while a few chosen variables don't.
+- **Playing each object's clips back to its state**: a restart would replay every door opening. The *Init* state jumps straight to the end instead.
+
 ### A grid Board instead of physics
 
 Our first version moved things with Godot physics, and the special cases piled up in glue code. We replaced it with a grid where time is counted in whole frames: every move takes a whole number of them, and speeds come in three tiers (10, 20 and 40 frames a cell) so things on different tiers still meet on whole cells.
@@ -140,11 +146,24 @@ def settle(moves):
 
 One move stopping can only stop others, never let one go that couldn't before. So the loop always ends on the same answer, the largest set of moves that can all go together, whatever order it visits them in. That's why the outcome never depends on which object the engine asked first, and why a player can predict it.
 
-### Undo keeps snapshots, not commands
+**Why this way.** By mid-November most of our mechanisms (crawlers, moving walls) already moved in cells, and the bugs lived in the glue that made physics behave like a grid. What we weighed:
 
-Undoing by reversing each action needs a reverse for every action, and here the world moves without the player: wind keeps blowing, creatures keep walking. Replaying input from a checkpoint costs as long as the time you rewind, and recording every frame costs too much memory. So undo is a stack of whole-room snapshots, taken before each click and when the rock arrives on a cell. Because every move takes whole frames, a snapshot restored at a frame boundary carries on exactly.
+- **Keep Godot physics**: smooth motion for free, but each new mechanism brought new special cases: things backing off each other, ties broken by object ID, shapes shrunk by a pixel so neighbours don't touch.
+- **Turn-based, everything waiting for one beat**: undo becomes trivial, as in Sokoban or *Baba Is You*, but the world would stop between moves, and we wanted wind and creatures to keep their own timing while you watch.
+- **A grid in real time, on whole frames** (what we chose): one rule replaces the special cases (a move claims its cell when it starts), outcomes are exact, and undo can rely on that. The cost was a large rewrite, and some physical feel, like drifting and coasting, is gone.
+
+### Undo saves the whole room, not each action
+
+Undo is a stack of whole-room snapshots, taken before each click and when the rock arrives on a cell. Because every move takes whole frames, a snapshot restored at a frame boundary carries on exactly.
 
 A snapshot reuses the previous one's entry for anything that didn't change, so it costs about what changed. Signals still in flight (a plate's press on its way to a ward) are part of the snapshot. The state jumps back at once, but the drawing glides things back along the route they took, so it reads as a rewind rather than a teleport.
+
+**Why this way.** The usual undo methods assume the world only changes when you act. Here it keeps moving: wind keeps blowing, creatures keep walking. What we weighed:
+
+- **Reversing each action**, as text editors do: every mechanism would need an exact reverse for every action, and one click can set off a chain (a flower blows a crate into a pipe, and the pipe carries it onto a plate). Those reverses are where undo systems break.
+- **Recording every frame**, as *Braid* does: far more memory than our coarse steps need.
+- **A snapshot plus a replay of the player's input**, as our web prototype did: rewinding takes as long as the time rewound, and every mechanism has to replay exactly from input alone.
+- **Whole-room snapshots** (what we chose): a room has a few dozen objects, so a copy is cheap, and putting one back reuses the restart path above.
 
 ### Saves keep story facts, not puzzle state
 
@@ -169,6 +188,19 @@ def read():
 
 A save also has to name each object it remembers. A node's path in the scene breaks when the node is renamed or moved, and Godot does give every node in a scene an ID of its own, but scripts can't read it. So we made our own: an editor tool stamps a save ID on each object when it's placed, and a test scans every level for missing or clashing IDs.
 
+**Why this way.** Levels kept changing all through development, so a save had to survive those edits. What we weighed:
+
+- **Saving each object's full state**: every mechanism would need code to save and restore itself, and a save would break the moment its level changed.
+- **Naming objects by hand-typed IDs**: they get forgotten, or copied along with a pasted object.
+- **Godot's built-in typed JSON**: it keeps types, but its type tags are unreadable. Ours is plain JSON a person can open and fix, and each value is turned back into its variable's type on load.
+- **Writing the file in place**: a crash mid-write would leave nothing. Writing a new file and keeping the last good one as a backup means there's always one to read.
+
 ### No singletons
 
-Godot's usual way to share state between scenes is an *autoload*, a singleton any script can reach. We don't use one. The main scene never unloads and swaps the screens in and out; a screen talks to it only through signals and gets what it needs handed in. With no hidden global state, the game runs on its own in tests, and any room can be played by itself.
+Godot's usual way to share state between scenes is an *autoload*, a singleton any script can reach. We wrote none (the one autoload left comes with a camera addon, which requires it). The main scene never unloads and swaps the screens in and out; a screen talks to it only through signals and gets what it needs handed in.
+
+**Why this way.** An autoload lives for the whole run. That cost us in three places:
+
+- **Tests**: all our tests run one after another in a single Godot process, so a singleton would carry state from one test into the next, and it's hard to swap for a stand-in.
+- **Restart and undo**: anything global would be one more thing both have to put back.
+- **Working on one room**: with nothing global to set up first, any room or screen can be built and played on its own, which is how we test a room while designing it.
