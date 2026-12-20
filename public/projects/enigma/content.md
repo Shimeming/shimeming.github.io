@@ -105,11 +105,11 @@ A journal of how the game evolved: how we got here from a game about a robot.
 
 ## Architecture: decisions and why
 
-The game is Godot 4 and GDScript. The repository is private, so the sketches below are pseudocode. These are the calls I'd defend in a design review.
+A few designs from building the game that I find interesting. The game is made in Godot 4, and the code below is simplified pseudocode.
 
 ### Restart, load and undo are one operation
 
-Every object that changes in play has a small child node, a *Resettable*, that records its variables as the level designer placed them and can put them back. Restart, load and undo only differ in where the variables come from:
+Each object's behaviour is a state chart, built with the [Godot State Charts](https://github.com/derkork/godot-statecharts) addon: code only sets variables like `should_open`, and the chart decides when to react. Every object that changes in play also has a small child node, a *Resettable*, that records its variables as the level designer placed them and can put them back. Restart, load and undo only differ in where the variables come from:
 
 <figure class="md-diagram"><svg width="640" viewBox="0 0 640 300" role="img" aria-label="Restart, load and undo each choose where variables come from, then run the same Resettable: put back variables, reset state charts, and land on the final pose silently."><defs><marker id="dgp-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"/></marker></defs><rect class="dg-box" x="10" y="10" width="190" height="58" rx="8"/><text class="dg-name" x="105.0" y="35" text-anchor="middle">Restart</text><text class="dg-label" x="105.0" y="55" text-anchor="middle">values as designed</text><path class="dg-line" d="M105.0 68V106" marker-end="url(#dgp-a)"/><rect class="dg-box" x="225" y="10" width="190" height="58" rx="8"/><text class="dg-name" x="320.0" y="35" text-anchor="middle">Load</text><text class="dg-label" x="320.0" y="55" text-anchor="middle">design + saved facts</text><path class="dg-line" d="M320.0 68V106" marker-end="url(#dgp-a)"/><rect class="dg-box" x="440" y="10" width="190" height="58" rx="8"/><text class="dg-name" x="535.0" y="35" text-anchor="middle">Undo</text><text class="dg-label" x="535.0" y="55" text-anchor="middle">a room snapshot</text><path class="dg-line" d="M535.0 68V106" marker-end="url(#dgp-a)"/><rect class="dg-key" x="10" y="110" width="620" height="100" rx="10"/><text class="dg-name" x="30" y="138">Resettable, on every object that changes</text><text class="dg-step" x="30" y="166">1. put back every object's variables</text><text class="dg-step" x="30" y="190">2. reset every state chart; its Init state picks the pose</text><path class="dg-line" d="M320 210V238" marker-end="url(#dgp-a)"/><rect class="dg-box" x="160" y="242" width="320" height="48" rx="8"/><text class="dg-name" x="320" y="271" text-anchor="middle">Final pose, no clip replayed</text></svg><figcaption>Each feature only chooses where the variables come from; the two passes do the rest.</figcaption></figure>
 
@@ -117,7 +117,7 @@ Once the variables are back, every state chart restarts from an *Init* state tha
 
 ### A grid Board instead of physics
 
-My first version moved things with Godot physics, and the special cases piled up in glue code. I replaced it with a discrete-event model, like a roguelike scheduler: time is whole frames, every move takes a whole number of them, and speeds come in three tiers (10, 20 and 40 frames a cell) so things on different tiers still meet on whole cells.
+Our first version moved things with Godot physics, and the special cases piled up in glue code. We replaced it with a grid where time is counted in whole frames: every move takes a whole number of them, and speeds come in three tiers (10, 20 and 40 frames a cell) so things on different tiers still meet on whole cells.
 
 Each frame every idle thing proposes a move, and the Board settles them together, in no order:
 
@@ -138,11 +138,11 @@ def settle(moves):
     return going
 ```
 
-Every rule is monotone: a move only loses the right to go when another move stops. So the loop always ends on the same answer, the largest set of moves that can all go together, whatever order it visits them in. That's why the outcome never depends on which object the engine asked first, and why a player can predict it.
+One move stopping can only stop others, never let one go that couldn't before. So the loop always ends on the same answer, the largest set of moves that can all go together, whatever order it visits them in. That's why the outcome never depends on which object the engine asked first, and why a player can predict it.
 
 ### Undo keeps snapshots, not commands
 
-Command undo needs an inverse for every action, and here the world moves without the player: wind keeps blowing, creatures keep walking. Replaying input from a checkpoint costs as long as the time you rewind, and recording every frame costs too much memory. So undo is a stack of whole-room snapshots, taken before each click and when the rock arrives on a cell. Because every move takes whole frames, a snapshot restored at a frame boundary carries on exactly.
+Undoing by reversing each action needs a reverse for every action, and here the world moves without the player: wind keeps blowing, creatures keep walking. Replaying input from a checkpoint costs as long as the time you rewind, and recording every frame costs too much memory. So undo is a stack of whole-room snapshots, taken before each click and when the rock arrives on a cell. Because every move takes whole frames, a snapshot restored at a frame boundary carries on exactly.
 
 A snapshot reuses the previous one's entry for anything that didn't change, so it costs about what changed. Signals still in flight (a plate's press on its way to a ward) are part of the snapshot. The state jumps back at once, but the drawing glides things back along the route they took, so it reads as a rewind rather than a teleport.
 
@@ -167,11 +167,8 @@ def read():
             return upgrade(data)
 ```
 
-Each saved object is named by an ID a tool stamps when it's placed, never by its node path (which breaks on a rename), and a test scans every level for missing or clashing IDs.
+A save also has to name each object it remembers. A node's path in the scene breaks when the node is renamed or moved, and Godot does give every node in a scene an ID of its own, but scripts can't read it. So we made our own: an editor tool stamps a save ID on each object when it's placed, and a test scans every level for missing or clashing IDs.
 
-### Smaller calls
+### No singletons
 
-- **A state chart decides when; code decides how.** Code only sets variables like `should_open`; the chart reacts, and entering a state plays its clip, which carries collision and sound too.
-- **Cutscenes are states, not coroutines.** An `await` keeps its place on the call stack, where a restart can't reach it, so it would resume inside the next attempt.
-- **No hidden global game state.** Screens get what they need handed in, so the game runs alone in tests and any room can be played on its own.
-- **Code names the mechanic; the scene names its skin.** When the story moved from a factory to a forest, the tilter became an owl and no code was renamed.
+Godot's usual way to share state between scenes is an *autoload*, a singleton any script can reach. We don't use one. The main scene never unloads and swaps the screens in and out; a screen talks to it only through signals and gets what it needs handed in. With no hidden global state, the game runs on its own in tests, and any room can be played by itself.
