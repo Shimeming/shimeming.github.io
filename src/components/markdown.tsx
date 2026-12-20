@@ -2,6 +2,12 @@ import 'highlight.js/styles/atom-one-dark.css';
 import Markdown from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeRaw from 'rehype-raw';
+import remarkGfm from 'remark-gfm';
+import { readingColumn } from '@/components/layout/container';
+import GalleryBlock from '@/components/md/gallery-block';
+import GameEmbed from '@/components/md/game-embed';
+import TimelineBlock from '@/components/md/timeline-block';
+import type { ReactNode } from 'react';
 import type { Components } from 'react-markdown';
 
 // Extract the plain text of a hast node tree (used for note: detection)
@@ -31,30 +37,53 @@ const BlockquoteOverride: Components['blockquote'] = ({ node, children }) => {
   );
 };
 
-// Embedded iframes (e.g. itch.io games): fill the column width and keep the
-// aspect ratio given by the iframe's own width/height attributes.
+// Embedded iframes (e.g. itch.io games) load only when the reader clicks Run,
+// shown until then as the poster named by `data-poster`. The iframe's own
+// width/height attributes set the aspect ratio; it fills the page width.
 const IframeOverride: Components['iframe'] = ({ node: _node, width, height, ...props }) => {
+  const {
+    'data-poster': poster,
+    'data-label': label,
+    ...iframe
+  } = props as typeof props & { 'data-poster'?: string; 'data-label'?: string };
   const w = Number(width) || 16;
   const h = Number(height) || 9;
-  return (
-    <span className='not-prose my-6 block w-full' style={{ aspectRatio: `${w} / ${h}` }}>
-      <iframe {...props} className='h-full w-full rounded-md border border-primary/20' />
-    </span>
-  );
+  return <GameEmbed {...iframe} ratio={`${w} / ${h}`} poster={poster} label={label} />;
 };
 
-const MarkdownWrapper = ({
-  content,
-  className = '',
-}: {
-  content: string
-  className?: string
-}) => {
+// Fenced blocks whose language names a custom block (```timeline, ```gallery)
+// render as that component; any other code block stays a highlighted <pre>.
+const CUSTOM_BLOCKS: Record<string, (props: { source: string }) => ReactNode> = {
+  timeline: TimelineBlock,
+  gallery: GalleryBlock,
+};
+
+const PreOverride: Components['pre'] = ({ node, children, ...props }) => {
+  const code = node?.children[0];
+  if (code?.type === 'element' && code.tagName === 'code') {
+    const classes = code.properties.className;
+    const language = (Array.isArray(classes) ? classes : [])
+      .map(String)
+      .find((c) => c.startsWith('language-'))
+      ?.slice('language-'.length);
+    const Block = language ? CUSTOM_BLOCKS[language] : undefined;
+    if (Block) return <Block source={nodeText(code)} />;
+  }
+  return <pre {...props}>{children}</pre>;
+};
+
+/**
+ * Markdown body of a project or article. Everything in it, text and media
+ * (game embeds, galleries, timelines) alike, keeps to the detail page's
+ * reading column.
+ */
+const MarkdownWrapper = ({ content, className = '' }: { content: string, className?: string }) => {
   return (
-    <div className={`prose dark:prose-invert max-w-[68ch] ${className}`}>
+    <div className={`prose dark:prose-invert ${readingColumn} ${className}`}>
       <Markdown
+        remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw, [rehypeHighlight, { ignoreMissing: true }]]}
-        components={{ blockquote: BlockquoteOverride, iframe: IframeOverride }}
+        components={{ blockquote: BlockquoteOverride, iframe: IframeOverride, pre: PreOverride }}
       >
         {content}
       </Markdown>

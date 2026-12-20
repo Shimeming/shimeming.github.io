@@ -28,7 +28,7 @@ links: [
 <!-- ([`remark-toc`](https://github.com/remarkjs/remark-toc)). -->
 
 # Hallucination
-<iframe frameborder="0" src="https://itch.io/embed-upload/12351752?color=333333" allowfullscreen="" width="960" height="603" title="Play Hallucination on itch.io"></iframe>
+<iframe frameborder="0" src="https://itch.io/embed-upload/12351752?color=333333" data-poster="/projects/hallucination/cover.png" allowfullscreen="" width="960" height="603" title="Play Hallucination on itch.io"></iframe>
 
 ## Notes of Development 開發紀錄
 

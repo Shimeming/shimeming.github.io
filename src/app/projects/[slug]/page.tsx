@@ -1,7 +1,8 @@
 import { type Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import Container from '@/components/layout/container';
+import { type ReactNode } from 'react';
+import Container, { readingColumn } from '@/components/layout/container';
 import LinkIcon from '@/components/link-icon';
 import MarkdownWrapper from '@/components/markdown';
 import BackLink from '@/components/ui/back-link';
@@ -48,7 +49,7 @@ const ProjectPage = async ({
   const { metadata, content, coverImage, hasNote } = project;
 
   // Build spec rows — only for fields that are actually present
-  const specRows: { label: string; value: string }[] = [];
+  const specRows: { label: string; value: ReactNode }[] = [];
   if (metadata.year) {
     specRows.push({ label: 'Year', value: String(metadata.year) });
   }
@@ -59,21 +60,36 @@ const ProjectPage = async ({
     specRows.push({ label: 'Stack', value: metadata.stack.join(' · ') });
   }
   if (metadata.links && metadata.links.length > 0) {
-    const linkDescs = metadata.links
-      .map((l) => l.description ?? l.href)
-      .join(' · ');
-    specRows.push({ label: 'Links', value: linkDescs });
+    specRows.push({
+      label: 'Links',
+      value: (
+        <span className='flex flex-wrap gap-x-4 gap-y-1'>
+          {metadata.links.map((link, index) => (
+            <Link
+              key={index}
+              href={link.href}
+              target='_blank'
+              rel='noopener noreferrer'
+              className='inline-flex items-center gap-1.5 text-primary underline-offset-4 transition-colors hover:underline'
+            >
+              <LinkIcon iconName={link.icon} />
+              <span>{link.description ?? link.href}</span>
+            </Link>
+          ))}
+        </span>
+      ),
+    });
   }
 
   return (
     <main className='pb-20 pt-6'>
       <Container>
-        <Reveal>
+        <Reveal className={readingColumn}>
           <BackLink href='/projects'>All projects</BackLink>
         </Reveal>
 
-        {/* Figure plate */}
-        <Reveal delay={0.05}>
+        {/* Figure plate: the same width as the text */}
+        <Reveal delay={0.05} className={readingColumn}>
           <FigurePlate
             src={coverImage}
             alt={metadata.projectName}
@@ -82,8 +98,8 @@ const ProjectPage = async ({
           />
         </Reveal>
 
-        {/* Title, spec table, abstract, links */}
-        <Reveal delay={0.1}>
+        {/* Title, spec table (links included), abstract: in the reading column, like the text below */}
+        <Reveal delay={0.1} className={readingColumn}>
           {/* Title */}
           <h1 className='mt-6 font-display text-3xl font-semibold tracking-tight text-primary sm:text-4xl'>
             {metadata.projectName}
@@ -123,30 +139,13 @@ const ProjectPage = async ({
               ))}
             </ul>
           )}
-
-          {/* External links */}
-          {metadata.links && metadata.links.length > 0 && (
-            <div className='mt-5 flex flex-wrap gap-4 border-t border-primary/10 pt-4'>
-              {metadata.links.map((link, index) => (
-                <Link
-                  key={index}
-                  href={link.href}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                  className='inline-flex items-center gap-2 font-mono text-sm text-primary transition-colors hover:text-muted active:scale-95'
-                >
-                  <LinkIcon iconName={link.icon} />
-                  {link.description && <span>{link.description}</span>}
-                </Link>
-              ))}
-            </div>
-          )}
         </Reveal>
 
         {/* Long-form notes */}
         {hasNote && (
           <Reveal>
-            <section className='mt-10 border-t border-dashed border-primary/25 pt-6'>
+            <section className='mt-10'>
+              <hr className={`${readingColumn} mb-6 border-t border-dashed border-primary/25`} />
               <MarkdownWrapper content={content} />
             </section>
           </Reveal>
