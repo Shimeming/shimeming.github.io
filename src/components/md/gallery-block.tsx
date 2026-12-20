@@ -1,30 +1,22 @@
 import { parseGallery } from '@/lib/md-blocks';
 import ImageZoom from './image-zoom';
 import InlineMarkdown, { plainText } from './inline-markdown';
+import LoopVideo from './loop-video';
 
 /** A ```gallery fenced block (syntax in `src/lib/md-blocks.ts`): a two-column
  *  grid (three columns on wide screens) of captioned screenshots and looping clips. An image opens full size
- *  over the page; a clip plays muted on a loop, like a GIF. */
+ *  over the page; a clip plays muted on a loop, like a GIF, while it's on screen. */
 const GalleryBlock = ({ source }: { source: string }) => {
   const items = parseGallery(source);
   return (
     <div className='not-prose my-10 grid gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3'>
-      {items.map((item) => {
+      {items.map((item, i) => {
         const label = plainText(item.caption);
         const frame = 'block w-full rounded-md border border-primary/20 bg-surfaceFlat';
         return (
-          <figure key={item.src} className={item.wide ? 'col-span-full' : undefined}>
+          <figure key={`${i}-${item.src}`} className={item.wide ? 'col-span-full' : undefined}>
             {item.kind === 'video' ? (
-              <video
-                src={item.src}
-                className={frame}
-                aria-label={label}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload='metadata'
-              />
+              <LoopVideo src={item.src} label={label} className={frame} />
             ) : (
               <ImageZoom
                 src={item.src}

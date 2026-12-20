@@ -38,7 +38,7 @@ const ImageZoom = ({
   }, [open]);
 
   const show = (e: React.MouseEvent) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // let the browser open a tab
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; // let the browser open a tab or download
     e.preventDefault();
     setOpen(true);
     dialog.current?.showModal();

@@ -164,6 +164,9 @@ body {
  * ------------------------------------------------------------------------- */
 .md-diagram { margin: 2rem 0; }
 .md-diagram svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+/* A wide diagram keeps a readable size on phones and scrolls sideways instead. */
+.md-diagram-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+.md-diagram-scroll svg { min-width: 720px; }
 .md-diagram figcaption {
   margin-top: 0.5rem;
   font-family: var(--font-space-mono);

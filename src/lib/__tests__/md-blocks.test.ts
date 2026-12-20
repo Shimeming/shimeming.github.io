@@ -72,4 +72,10 @@ describe('parseGallery', () => {
       { src: '/a/clip.mp4', caption: 'A clip', kind: 'video', wide: true },
     ]);
   });
+
+  test('an escaped pipe stays inside its cell', () => {
+    expect(parseGallery('/a/shot.webp | Before \\| after')).toEqual([
+      { src: '/a/shot.webp', caption: 'Before | after', kind: 'image', wide: false },
+    ]);
+  });
 });

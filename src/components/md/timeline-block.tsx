@@ -3,6 +3,7 @@ import { parseTimeline, shortDate, type TimelineEvent, type TimelineMedia } from
 import CompareSlider from './compare-slider';
 import ImageZoom from './image-zoom';
 import InlineMarkdown, { plainText } from './inline-markdown';
+import LoopVideo from './loop-video';
 import MediaStrip from './media-strip';
 
 /** One picture, clip or before/after pair in a 16:10 frame, with its caption. */
@@ -14,7 +15,7 @@ const MediaSlide = ({ item, fallback }: { item: TimelineMedia; fallback: string 
         {item.kind === 'compare' && item.after ? (
           <CompareSlider before={item.src} after={item.after} label={alt} />
         ) : item.kind === 'video' ? (
-          <video src={item.src} aria-label={alt} autoPlay muted loop playsInline preload='metadata' className='h-full w-full object-contain' />
+          <LoopVideo src={item.src} label={alt} className='h-full w-full object-contain' />
         ) : (
           <ImageZoom src={item.src} alt={alt} caption={item.caption && <InlineMarkdown>{item.caption}</InlineMarkdown>} className='block h-full outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary'>
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, images ship as-is */}
@@ -55,9 +56,9 @@ const EventCard = ({ event }: { event: TimelineEvent }) => (
       </p>
       <h4 className='font-display text-lg font-semibold leading-snug text-foreground'>{event.title}</h4>
       {event.body && (
-        <p className='mt-1.5 max-w-[62ch] text-[15px] leading-relaxed text-body'>
+        <div className='mt-1.5 max-w-[62ch] text-[15px] leading-relaxed text-body'>
           <InlineMarkdown>{event.body}</InlineMarkdown>
-        </p>
+        </div>
       )}
     </div>
   </article>

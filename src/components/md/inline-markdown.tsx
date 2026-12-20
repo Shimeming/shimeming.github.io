@@ -25,7 +25,7 @@ const InlineMarkdown = ({ children }: { children: string }) => (
 /** The plain text of inline markdown, for alt text and labels. */
 export function plainText(markdown: string): string {
   return markdown
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/[*_`~]/g, '')
     .trim();
 }

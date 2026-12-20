@@ -79,16 +79,14 @@ const PreOverride: Components['pre'] = ({ node, children, ...props }) => {
  */
 const MarkdownWrapper = ({ content, className = '' }: { content: string, className?: string }) => {
   return (
-    <div className='md-body'>
-      <div className={`prose dark:prose-invert ${readingColumn} ${className}`}>
-        <Markdown
-          remarkPlugins={[remarkGfm]}
-          rehypePlugins={[rehypeRaw, [rehypeHighlight, { ignoreMissing: true }]]}
-          components={{ blockquote: BlockquoteOverride, iframe: IframeOverride, pre: PreOverride }}
-        >
-          {content}
-        </Markdown>
-      </div>
+    <div className={`prose dark:prose-invert ${readingColumn} ${className}`}>
+      <Markdown
+        remarkPlugins={[remarkGfm]}
+        rehypePlugins={[rehypeRaw, [rehypeHighlight, { ignoreMissing: true }]]}
+        components={{ blockquote: BlockquoteOverride, iframe: IframeOverride, pre: PreOverride }}
+      >
+        {content}
+      </Markdown>
     </div>
   );
 };

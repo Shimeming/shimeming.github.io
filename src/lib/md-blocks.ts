@@ -16,6 +16,8 @@
  * event above them, in order; an event with more than one is shown as a strip
  * you can scroll through. A `compare:` pair must be the same size.
  *
+ * Cells are split on `|`; write `\|` for a `|` inside a body or caption.
+ *
  * ```gallery
  * /projects/x/shots/a.webp | Caption, inline markdown allowed
  * /projects/x/clips/b.mp4 | A looping clip | wide
@@ -41,7 +43,9 @@ export function shortDate(iso: string): string {
   return `${MONTHS[m - 1]} ${d}`;
 }
 
-const splitCells = (line: string) => line.split('|').map((cell) => cell.trim());
+/** Split a line on its `|` separators; write `\\|` for a `|` inside a cell. */
+const splitCells = (line: string) =>
+  line.split(/(?<!\\)\|/).map((cell) => cell.replace(/\\\|/g, '|').trim());
 
 const VIDEO_EXT = /\.(mp4|webm|mov)$/i;
 
