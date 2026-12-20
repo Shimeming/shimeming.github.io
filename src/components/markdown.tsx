@@ -72,23 +72,16 @@ const PreOverride: Components['pre'] = ({ node, children, ...props }) => {
 };
 
 /**
- * Markdown body of a project or article. The text keeps a readable measure;
- * blocks marked `md-wide` (game embeds, galleries, timelines) break out to the
- * full width of this wrapper, which is a container for that reason.
- * `centered` puts the text column in the middle, `left` keeps it flush left.
+ * Markdown body of a project or article. The text column sits in the middle,
+ * inset 5.5rem on each side on wider screens, so it starts where a timeline's
+ * era labels do; blocks marked `md-wide` (game embeds, galleries, timelines)
+ * break out to the full width of this wrapper, which is a container for that
+ * reason.
  */
-const MarkdownWrapper = ({
-  content,
-  className = '',
-  align = 'left',
-}: {
-  content: string
-  className?: string
-  align?: 'left' | 'centered'
-}) => {
+const MarkdownWrapper = ({ content, className = '' }: { content: string, className?: string }) => {
   return (
-    <div className={`@container md-body md-body-${align}`}>
-      <div className={`prose dark:prose-invert max-w-[68ch] ${align === 'centered' ? 'mx-auto' : ''} ${className}`}>
+    <div className='@container md-body'>
+      <div className={`prose dark:prose-invert mx-auto max-w-none md:max-w-[calc(100%-11rem)] ${className}`}>
         <Markdown
           remarkPlugins={[remarkGfm]}
           rehypePlugins={[rehypeRaw, [rehypeHighlight, { ignoreMissing: true }]]}

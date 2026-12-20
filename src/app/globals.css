@@ -160,10 +160,11 @@ body {
 
 /* ----------------------------------------------------------------------------
  * Markdown bodies (src/components/markdown.tsx): a block marked .md-wide
- * leaves the text column and spans the whole body, which is a size container.
+ * leaves the centered text column and spans the whole body, which is a size
+ * container.
  * ------------------------------------------------------------------------- */
 .md-wide { width: 100cqw; max-width: none; }
-.md-body-centered .md-wide { margin-left: calc(50% - 50cqw); }
+.md-body .md-wide { margin-left: calc(50% - 50cqw); }
 
 /* ----------------------------------------------------------------------------
  * Diagrams written as inline SVG in markdown (<figure class="md-diagram">).
@@ -177,6 +178,7 @@ body {
   font-size: 11px;
   line-height: 1.4;
   color: var(--muted);
+  text-align: center;
 }
 .md-diagram .dg-box   { fill: var(--surface); stroke: color-mix(in srgb, var(--primary) 45%, transparent); stroke-width: 1.5; }
 .md-diagram .dg-key   { fill: color-mix(in srgb, var(--primary) 9%, var(--surface)); stroke: var(--primary); stroke-width: 2; }
